@@ -14,8 +14,8 @@ import { AuthProvider } from "./auth/AuthContext";
 
 import "./theme.css";
 
-// The DPTV family's look (DPTV-Player's StageTokens palette, Barlow Condensed titles, IBM Plex Mono
-// numbers), with DPTV-Server's own accent: light blue, as Player is green and Recorder amber.
+// The DPTV family's look (DPTVPlayer's StageTokens palette, Barlow Condensed titles, IBM Plex Mono
+// numbers), with DPTVServer's own accent: light blue, as Player is green and Recorder amber.
 const sky: MantineColorsTuple = [
   "#e8f6ff", "#d2ecff", "#a6d9ff", "#78c6ff", "#6ccbff", "#4fb6f5", "#2e9fe6", "#1f86c7", "#1670a8", "#0c5a8a",
 ];
@@ -33,7 +33,7 @@ const theme = createTheme({
   fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   fontFamilyMonospace: "'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace",
   components: {
-    // Dark ink on the light-blue fill, as DPTV-Player's accent buttons have.
+    // Dark ink on the light-blue fill, as DPTVPlayer's accent buttons have.
     Button: Button.extend({
       vars: (_theme, props) =>
         (!props.color || props.color === "sky") && (props.variant ?? "filled") === "filled"

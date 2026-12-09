@@ -51,7 +51,7 @@ export default function XcLogsPage() {
   function handleRestart() {
     if (
       confirm(
-        "Restart the DPTV-Server backend?\n\nThere's no separate XC server process - this restarts the whole service, including the admin panel you're using right now. It reconnects on its own in a few seconds.\n\nContinue?"
+        "Restart the DPTVServer backend?\n\nThere's no separate XC server process - this restarts the whole service, including the admin panel you're using right now. It reconnects on its own in a few seconds.\n\nContinue?"
       )
     ) {
       restartMutation.mutate();

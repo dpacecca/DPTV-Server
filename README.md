@@ -1,9 +1,9 @@
-# DPTV-Server
+# DPTVServer
 
 A self-hosted IPTV playlist manager and Xtream-Codes compatible server —
 import live/VOD/series channels and EPG data from your provider(s), build
 your own curated playlist(s) with a clean web UI, and share them back out
-through DPTV-Server's own built-in XC server so any IPTV player (TiviMate,
+through DPTVServer's own built-in XC server so any IPTV player (TiviMate,
 IPTV Smarters, etc.) can connect directly.
 
 Loosely inspired by IPTVBoss, rebuilt as a proper self-hosted web app
@@ -34,7 +34,7 @@ instead of local files.
   and `/live/`, `/movie/`, `/series/` stream endpoints, authenticated by
   XC users you create (independent of the admin login). Streams are
   served as **pass-through 302 redirects** to the original provider URL —
-  DPTV-Server never proxies the actual video, so it stays lightweight.
+  DPTVServer never proxies the actual video, so it stays lightweight.
 - **Duplicate quality scan**: scan a category's channels (probed via
   `ffprobe`) to detect actual resolution/framerate/bitrate, group channels
   that are the same feed at different qualities (e.g. "ESPN" / "ESPN HD" /
@@ -50,9 +50,9 @@ instead of local files.
 
 ## Look (1.0.12)
 
-The web UI wears the DPTV family's look, shared with DPTV-Player, DPTV Web and DPTV Recorder: dark
+The web UI wears the DPTV family's look, shared with DPTVPlayer, DPTV Web and DPTV Recorder: dark
 tiles, Barlow Condensed titles, IBM Plex Mono numbers, and the family's tile logo. Each app has its own
-accent; DPTV-Server's is light blue (Player green, Recorder amber). The logo is `frontend/public/favicon.svg`.
+accent; DPTVServer's is light blue (Player green, Recorder amber). The logo is `frontend/public/favicon.svg`.
 
 ## Channel versions: backup playlists, checked nightly (1.0.15)
 
@@ -67,7 +67,7 @@ on the **Playlists** page set its **Backup for** to your main playlist. From the
   removed), or **pin** the one to play.
 - **Recorder at home and away (1.0.21).** Settings → Integrations → **Recording server URL on the home
   network** (e.g. `http://192.168.1.10:3000`) is handed to players beside the public **Recording server
-  URL**: DPTV-Player uses the home address while it answers and the public one away from home.
+  URL**: DPTVPlayer uses the home address while it answers and the public one away from home.
 - **Source override covers fixed addresses (1.0.22).** A channel pinned to a fixed stream address (an
   M3U entry that matched no source channel, or one added by URL) now plays on the login's override line
   too, when the address is on that line's panel. One the server can't move to the line is refused
@@ -75,11 +75,11 @@ on the **Playlists** page set its **Backup for** to your main playlist. From the
 - **Catch-up passed through (1.0.23).** Live channels carry the provider's catch-up (`tv_archive`,
   `tv_archive_duration`, refreshed on every sync), and `/timeshift/…` and `/streaming/timeshift.php`
   send a player to the provider's archive on the login's own line, with the start moved from UTC into
-  the panel's time zone. Leave DPTV-Player's catch-up time zone on Automatic. Channels pinned to a fixed
+  the panel's time zone. Leave DPTVPlayer's catch-up time zone on Automatic. Channels pinned to a fixed
   address have no catch-up.
 - **Movie categories (1.0.24).** Settings → Movie categories: a **TMDB API key**, the words of
   categories to leave out (default "For Adults") and how far back New releases reaches (90 days).
-  DPTV-Player shows Trending this week, New releases, one category per genre and one per decade,
+  DPTVPlayer shows Trending this week, New releases, one category per genre and one per decade,
   built from the provider's films: the provider's release date first, else TMDB's, else the title's
   year; genres, ratings and trending from TMDB. Films are looked up after each source sync, every night
   at 05:30 UTC and when the key changes (`player_api.php?action=dptv_smart_categories`).
@@ -188,16 +188,16 @@ sudo -u postgres psql -c "CREATE DATABASE dptv OWNER dptv;"
 
 # App user + code
 sudo useradd --system --create-home --shell /usr/sbin/nologin dptv
-sudo git clone https://github.com/dpacecca/DPTV-Server.git /opt/DPTV-Server
-sudo chown -R dptv:dptv /opt/DPTV-Server
+sudo git clone https://github.com/dpacecca/DPTVServer.git /opt/DPTVServer
+sudo chown -R dptv:dptv /opt/DPTVServer
 
 # Backend
-cd /opt/DPTV-Server/backend
+cd /opt/DPTVServer/backend
 sudo -u dptv python3 -m venv .venv
 sudo -u dptv .venv/bin/pip install .
 
 # Frontend (build once; the static output is what nginx serves)
-cd /opt/DPTV-Server/frontend
+cd /opt/DPTVServer/frontend
 sudo -u dptv npm install
 sudo -u dptv npm run build
 ```
@@ -207,12 +207,12 @@ Edit `deploy/dptv-backend.service` (the DB password, `DPTV_SECRET_KEY`,
 then:
 
 ```bash
-sudo cp /opt/DPTV-Server/deploy/dptv-backend.service /etc/systemd/system/
+sudo cp /opt/DPTVServer/deploy/dptv-backend.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now dptv-backend
 
 # Serve the frontend + proxy the API/XC routes through the system's own nginx
-sudo cp /opt/DPTV-Server/deploy/nginx-site.conf /etc/nginx/sites-available/dptv-server
+sudo cp /opt/DPTVServer/deploy/nginx-site.conf /etc/nginx/sites-available/dptv-server
 sudo ln -s /etc/nginx/sites-available/dptv-server /etc/nginx/sites-enabled/
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
@@ -252,13 +252,13 @@ automatically on restart — no separate migration step needed).
 Run it directly:
 
 ```bash
-sudo /opt/DPTV-Server/deploy/update.sh
+sudo /opt/DPTVServer/deploy/update.sh
 ```
 
 Or install it once as a plain `update` command:
 
 ```bash
-sudo ln -s /opt/DPTV-Server/deploy/update.sh /usr/local/bin/update
+sudo ln -s /opt/DPTVServer/deploy/update.sh /usr/local/bin/update
 ```
 
 after which updating is just:
@@ -277,7 +277,7 @@ its playlist or guide only when something it would see has actually changed.
 
 ```json
 {
-  "server": "DPTV-Server", "version": "1.0.11",
+  "server": "DPTVServer", "version": "1.0.11",
   "live":   {"rev": "3f1c9a0b5e27d4c8", "updated_at": 1761390000},
   "vod":    {"rev": "a90e1d22c4b7f513", "updated_at": 1761300000},
   "series": {"rev": "0c55e7a1b9d3f240", "updated_at": null},
@@ -301,15 +301,15 @@ its playlist or guide only when something it would see has actually changed.
   `null` when empty) — informational only, since a deletion changes `rev`
   without moving them.
 
-**Recording server for every login (1.0.11)** — set **Recording server (DPTV-Recorder) URL** in
-Settings → Integrations (or `DPTV_RECORDER_URL`) to the address players reach DPTV-Recorder at.
+**Recording server for every login (1.0.11)** — set **Recording server (DPTVRecorder) URL** in
+Settings → Integrations (or `DPTV_RECORDER_URL`) to the address players reach DPTVRecorder at.
 A signed-in player then finds it in the XC login response, as `server_info.dptv_recorder_url`
 (only after a correct username and password), and signs in to the recorder with the same XC login,
-so no TV or browser needs a recorder address or API key typed in. DPTV-Recorder checks that login
+so no TV or browser needs a recorder address or API key typed in. DPTVRecorder checks that login
 against this server (its `DPTV_SERVER_URL`) and creates the person's recorder account on first
 sign-in.
 
-**A panel line per login (1.0.10)** — DPTV-Server hands out streams by redirecting to the
+**A panel line per login (1.0.10)** — DPTVServer hands out streams by redirecting to the
 provider, so by default every XC login streams on the line of the source the channels came from,
 and that line's connection limit is shared by all of them. To give a login its own line on the same
 panel, add a Source with that line's username and password (it never needs syncing) and pick it in
@@ -319,7 +319,7 @@ Channels from any other panel keep their own source (the override only applies w
 scheme, host and port — is the same).
 
 **Shared player profile (1.0.9)** — every TV signed in with one XC login can share a
-DPTV-Player profile: watch history, progress, favourites, the last channel, customisations. The
+DPTVPlayer profile: watch history, progress, favourites, the last channel, customisations. The
 server stores it per login, as the player sent it, and never reads inside it; the player merges.
 
 - `GET /player_api.php?…&action=dptv_profile` returns
