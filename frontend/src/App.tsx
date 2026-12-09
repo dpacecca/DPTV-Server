@@ -70,7 +70,7 @@ function VersionBadge() {
             color="orange"
             variant="light"
             component="a"
-            href="https://github.com/dpacecca/DPTV-Server/commits/main"
+            href="https://github.com/dpacecca/DPTVServer/commits/main"
             target="_blank"
             rel="noopener noreferrer"
             style={{ cursor: "pointer" }}

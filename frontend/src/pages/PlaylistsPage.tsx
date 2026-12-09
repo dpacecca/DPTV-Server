@@ -292,7 +292,7 @@ interface ImportM3uResult {
 }
 
 // Brings in a playlist authored elsewhere (e.g. exported from IPTVBoss) as a new playlist here,
-// matching each channel back to a source already synced in DPTV-Server by its stream URL - so
+// matching each channel back to a source already synced in DPTVServer by its stream URL - so
 // the result keeps working through that source (re-syncs, survives credential rotation) instead
 // of being frozen to whatever URLs happened to be in the file.
 function ImportM3uModal({ opened, onClose }: { opened: boolean; onClose: () => void }) {
