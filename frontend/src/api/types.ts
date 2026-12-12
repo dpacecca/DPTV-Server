@@ -23,6 +23,7 @@ export interface Source {
   provider_uses_tokens: boolean;
   use_api_for_series: boolean;
   enabled: boolean;
+  panel_group: string | null;
   epg_source_id: number | null;
   epg_source_name: string | null;
   last_sync_at: string | null;

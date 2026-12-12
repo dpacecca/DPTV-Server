@@ -52,6 +52,11 @@ class SourceIn(BaseModel):
     provider_uses_tokens: bool = False
     use_api_for_series: bool = False
     enabled: bool = True
+    panel_group: str | None = None
+    """Set this the same on two sources to tell DPTV-Server they're actually the same upstream
+    Xtream panel reachable at different URLs (e.g. a direct domain plus a provider's CDN-proxied
+    alt-domain) - lets a per-user source override apply across them even though their Server URLs
+    don't match. Leave empty unless you actually have this situation."""
     epg_source_id: int | None = None
     """Which existing EpgSource this source's channels should auto-match against - the "select an
     existing one" choice. Ignored if new_epg_source is also given (that takes precedence and
@@ -98,6 +103,7 @@ class SourceUpdate(BaseModel):
     provider_uses_tokens: bool | None = None
     use_api_for_series: bool | None = None
     enabled: bool | None = None
+    panel_group: str | None = None
     epg_source_id: int | None = None
     new_epg_source: NewEpgSourceIn | None = None
 
@@ -148,6 +154,7 @@ def _serialize_source(source: Source) -> dict:
         "provider_uses_tokens": source.provider_uses_tokens,
         "use_api_for_series": source.use_api_for_series,
         "enabled": source.enabled,
+        "panel_group": source.panel_group,
         "epg_source_id": source.epg_source_id,
         "epg_source_name": source.epg_source.name if source.epg_source else None,
         "last_sync_at": source.last_sync_at.isoformat() if source.last_sync_at else None,

@@ -43,6 +43,7 @@ const emptyForm = {
   ignore_vod: false,
   ignore_series: false,
   provider_uses_tokens: false,
+  panel_group: "",
 };
 
 function formFromSource(source: Source): typeof emptyForm {
@@ -58,6 +59,7 @@ function formFromSource(source: Source): typeof emptyForm {
     ignore_vod: source.ignore_vod,
     ignore_series: source.ignore_series,
     provider_uses_tokens: source.provider_uses_tokens,
+    panel_group: source.panel_group ?? "",
   };
 }
 
@@ -240,6 +242,13 @@ export default function SourcesPage() {
                 <TextInput label="Username" value={form.username} onChange={(e) => setForm({ ...form, username: e.currentTarget.value })} />
                 <TextInput label="Password" value={form.password} onChange={(e) => setForm({ ...form, password: e.currentTarget.value })} />
               </Group>
+              <TextInput
+                label="Panel group (optional)"
+                description="Only needed if this source is actually the same upstream panel as another source reachable at a different URL (e.g. a direct domain plus the provider's CDN-proxied alt-domain). Give both sources the same panel group so a per-user source override still applies between them."
+                placeholder="Leave blank unless you have this situation"
+                value={form.panel_group}
+                onChange={(e) => setForm({ ...form, panel_group: e.currentTarget.value })}
+              />
             </>
           ) : (
             <TextInput label="M3U URL" value={form.m3u_url} onChange={(e) => setForm({ ...form, m3u_url: e.currentTarget.value })} />

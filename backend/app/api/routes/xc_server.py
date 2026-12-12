@@ -462,7 +462,7 @@ async def _proxy_series_info(db: AsyncSession, series_id: int | None, user: XcUs
     # (1.0.10) Only for a series from the override's own panel: one from another provider keeps its source.
     source = await _channel_source(db, sc)
     override = await db.get(Source, user.source_override_id) if user.source_override_id else None
-    if override is not None and source is not None and same_panel(override.base_url, source.base_url):
+    if override is not None and source is not None and _sources_share_panel(override, source):
         source = override
     if source is None:
         return {"episodes": {}}
@@ -579,6 +579,21 @@ def with_line(url: str, base_url: str, username: str, password: str) -> str | No
     return f"{out}?{parts.query}" if parts.query else out
 
 
+def _sources_share_panel(a: Source | None, b: Source | None) -> bool:
+    """Whether two Source rows should be treated as the same upstream panel for override
+    purposes - an XcUser's source_override_id is only safe to apply to a channel when its
+    stream/episode ids are valid on the override too, which same_panel()'s base_url comparison
+    alone can't tell for a provider that hands out more than one hostname for the identical
+    backend (e.g. a direct domain plus a CDN-proxied alt-domain to dodge ISP blocking) - an admin
+    who knows that's the case can set the same panel_group on both sources to say so explicitly,
+    checked here first; otherwise this falls back to same_panel's base_url comparison."""
+    if a is None or b is None:
+        return False
+    if a.panel_group and b.panel_group and a.panel_group.strip().lower() == b.panel_group.strip().lower():
+        return True
+    return same_panel(a.base_url, b.base_url)
+
+
 async def _channel_source(db: AsyncSession, sc) -> Source | None:
     """The Source a SourceChannel came from (source_channel -> source_category -> source)."""
     from app.models.source import SourceCategory
@@ -623,7 +638,7 @@ async def _resolve_and_redirect(
         # another provider's): a playlist mixing providers keeps the others' channels working.
         if override is not None:
             channel_source = await _channel_source(db, pc.source_channel)
-            if channel_source is None or not same_panel(override.base_url, channel_source.base_url):
+            if channel_source is None or not _sources_share_panel(override, channel_source):
                 override = None
         if override:
             builder = _live_url if channel_type == ChannelType.LIVE else _vod_url
@@ -661,7 +676,7 @@ async def _resolve_timeshift(
         raise HTTPException(400, "Invalid catch-up request")
     source = await _channel_source(db, sc)
     override = await db.get(Source, user.source_override_id) if user.source_override_id else None
-    if override is not None and source is not None and same_panel(override.base_url, source.base_url):
+    if override is not None and source is not None and _sources_share_panel(override, source):
         source = override
     if source is None or not source.username:
         raise HTTPException(404, "Stream not found")

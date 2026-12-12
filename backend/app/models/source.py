@@ -38,6 +38,17 @@ class Source(Base, TimestampMixin):
 
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
 
+    panel_group: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    """Lets the admin tell two Source rows apart from their base_url and say they're actually the
+    same upstream Xtream panel anyway - e.g. a provider that hands out a direct domain plus a
+    CDN-proxied alt-domain (to dodge ISP blocking) for the identical backend/catalog. xc_server.py's
+    same-panel check (used to decide whether an XcUser.source_override_id is safe to apply to a
+    given channel - its stream/episode ids are only valid within one panel's catalog) normally
+    compares base_url's scheme+host+port, which would wrongly treat such a pair as unrelated
+    panels and silently drop the override. Two sources sharing a non-empty panel_group (case/
+    whitespace aside) are treated as the same panel regardless of base_url. Left empty (the
+    default), nothing changes from the plain base_url comparison."""
+
     epg_source_id: Mapped[int | None] = mapped_column(
         ForeignKey("epg_sources.id", ondelete="SET NULL"), nullable=True, index=True
     )
